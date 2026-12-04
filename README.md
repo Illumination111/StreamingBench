@@ -108,6 +108,40 @@ This will run the benchmark and save the results to the specified output file. T
 bash stats.sh
 ```
 
+### BioCache baselines
+
+The Real-Time Visual Understanding split supports DSCache, InfiniPot-V, LiveVLM, MuKV,
+and StreamingTOM through `src/eval.py`. Keep the extracted videos in
+`data/real/sample_N/video.mp4`. The evaluator reads the official manifests directly.
+It interprets the malformed `sample_132` timestamp `00:12450` as `00:12:45`.
+
+```bash
+python src/eval.py --check_data
+python src/eval.py --check_data --benchmark_name StreamingOpenStreamText
+```
+
+The five Qwen adapters can share the local DSCache Python environment with
+Transformers 4.57.3 and the Qwen2.5-VL-7B checkpoint.
+
+```bash
+PY=~/.conda/envs/biocache-baseline-DSCache/bin/python
+CUDA_VISIBLE_DEVICES=0 "$PY" src/eval.py --model_name DSCache \
+  --context_time 60 --output_file outputs/real/DSCache.json
+```
+
+- `Streaming` uses the 60 seconds before each question by default. Set `--context_time -1` to use the entire prefix.
+- `--benchmark_name StreamingOpenStreamText` uses the official online manifest and advances one session per video in timestamp order. Questions use text instructions.
+- `--frame_fps` sets the sampling rate, which defaults to 1 frame per second. `--limit_questions 2` runs a smoke test. Use `--resume` with the same model and settings to resume a result file.
+- `--baseline_root` locates the baseline repositories and defaults to the sibling `Baseline-for-BioCache` checkout. `--adapter_config` accepts a JSON file with model-specific settings. For example, set `{"cache_tokens": 6000}` for a Qwen-based adapter.
+
+The original scorer accepts the output JSON from either track. Run the following from the
+benchmark root to keep the score files beside the predictions.
+
+```bash
+cd outputs/real
+python ../../src/data/count.py --task real --model DSCache --src DSCache.json
+```
+
 ## 🔬 Experimental Results
 
 ### Performance of Various MLLMs on StreamingBench

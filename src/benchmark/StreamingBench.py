@@ -2,7 +2,6 @@ from tqdm import tqdm
 import os
 import json
 from utils.data_execution import get_model_response
-from utils.video_execution import split_video
 
 from benchmark.Benchmark import Benchmark
 
@@ -32,6 +31,8 @@ def StreamingBenchInit(data):
     pass
 
 def StreamingBenchEval(data, MODEL, output_path, context_time):
+    from utils.video_execution import split_video
+
     for subset in tqdm(data):
         for question in subset["questions"]:
             if MODEL.name() in question and question[MODEL.name()]:
