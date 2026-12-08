@@ -160,7 +160,7 @@ def restore(path, data, model_name):
 
 
 def run(args, parser):
-    from model.biocache import load_baseline
+    from model.biocache import load_streaming_model
 
     online = args.benchmark_name == "StreamingOpenStreamText"
     if online and args.context_time > 0:
@@ -191,7 +191,7 @@ def run(args, parser):
     if all(not questions for _, questions in pending):
         return
 
-    model = load_baseline(args)
+    model = load_streaming_model(args)
     try:
         with tqdm(total=count, initial=count - sum(len(q) for _, q in pending), unit="question") as progress:
             for path, questions in pending:
