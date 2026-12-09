@@ -57,7 +57,8 @@ if __name__ == "__main__":
     parser.add_argument("--biocache_root", type=Path, default=DEFAULT_BIOCACHE_ROOT,
                         help="Path to the BioCache quadra-kv-LIF checkout")
     parser.add_argument("--model_path", type=Path, help="Override the local checkpoint directory")
-    parser.add_argument("--adapter_config", type=Path, help="Model adapter configuration as a JSON object")
+    parser.add_argument("--adapter_config", type=Path,
+                        help='JSON model settings. Set {"encoder": "quadra_lif"} to use eager four LIF.')
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--frame_fps", type=float, default=1)
     parser.add_argument("--max_new_tokens", type=int, default=16)

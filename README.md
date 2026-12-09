@@ -134,7 +134,10 @@ CUDA_VISIBLE_DEVICES=0 "$PY" src/eval.py --model_name DSCache \
 - `--frame_fps` sets the sampling rate, which defaults to 1 frame per second. `--limit_questions 2` runs a smoke test. Use `--resume` with the same model and settings to resume a result file.
 - `--baseline_root` locates the baseline repositories and defaults to the sibling `Baseline-for-BioCache` checkout. `--adapter_config` accepts a JSON file with model-specific settings, such as `{"cache_tokens": 6000}` for InfiniPot-V.
 
-Run the Quadra-LIF branch in the BioCache environment with the same default Qwen2.5-VL-7B checkpoint and 1 FPS input.
+Run the Quadra-LIF branch in the BioCache environment with the Qwen2.5-VL-7B checkpoint and 1 FPS input.
+On supported CUDA inputs, `BioCache-Quadra-LIF` defaults to the accelerated `triton_quadra_lif` encoder.
+The evaluator logs the selected encoder. Use an `--adapter_config` JSON file with
+`{"encoder": "quadra_lif"}` to reproduce eager runs.
 
 ```bash
 CUDA_DEVICE_ORDER=PCI_BUS_ID ~/.conda/envs/biocache/bin/python src/eval.py \
@@ -146,6 +149,9 @@ CUDA_DEVICE_ORDER=PCI_BUS_ID ~/.conda/envs/biocache/bin/python src/eval.py \
 Quadra-LIF defaults to 64-token blocks, four coefficients each for K and V per head, pre-RoPE
 visual keys, FP16 coefficient states, and all-block retrieval. Its `--adapter_config` accepts
 `max_pixels` and `FourierConfig` fields, for example `{"keep_k": 4, "keep_v": 4, "spectral_budget_bytes": 314572800}`.
+
+Use `--model_name Qwen2.5-VL-NativeKV` on the same question manifest for a paired
+comparison with the model's original, uncompressed KV cache stored in CPU memory.
 
 The original scorer accepts the output JSON from either track. Run the following from the
 benchmark root to keep the score files beside the predictions.
